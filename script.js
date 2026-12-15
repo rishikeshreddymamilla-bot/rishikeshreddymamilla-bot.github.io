@@ -35,15 +35,14 @@
   addEventListener('scroll', mark, { passive: true });
   mark();
 
-  // Show images/profile.jpg if it exists
+  // If the photo is missing, the initials show instead
   const photo = document.querySelector('.photo img');
-  const showPhoto = () => { if (photo.naturalWidth) photo.hidden = false; };
-  photo.addEventListener('load', showPhoto);
-  showPhoto();
+  const noPhoto = () => { photo.hidden = true; };
+  photo.addEventListener('error', noPhoto);
+  if (photo.complete && !photo.naturalWidth) noPhoto();
 
-  // Show the resume buttons if resume.pdf exists
+  // Hide the resume buttons if resume.pdf is missing
   fetch('resume.pdf', { method: 'HEAD' }).then(r => {
-    if (r.ok && (r.headers.get('content-type') || '').includes('pdf'))
-      document.querySelectorAll('.needs-resume').forEach(b => { b.hidden = false; });
+    if (!r.ok) document.querySelectorAll('.needs-resume').forEach(b => { b.hidden = true; });
   }).catch(() => {});
 }
